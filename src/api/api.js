@@ -1,5 +1,8 @@
 import axios from 'axios';
 import jsonp from 'jsonp';
+import { getMockArticleList, getMockArticleDetail } from './mockData';
+
+const useLocalMock = process.env.REACT_APP_USE_LOCAL_MOCK === 'true';
 
 axios.interceptors.request.use(config => {
   config = {
@@ -102,6 +105,9 @@ export function list_artical({
   page = 0,
   size
 }) {
+  if (useLocalMock) {
+    return Promise.resolve(getMockArticleList(page, size));
+  }
   return new Promise((resolve, reject) => {
     axios.post('/api/artical/list', {
           page,
@@ -122,12 +128,18 @@ export function list_artical({
         })
       })
       .catch(err => {
-        resolve(false)
+        resolve({
+          list: [],
+          count: 0
+        })
       })
   });
 }
 // 文章详情
 export function getcontent_artical(_id) {
+  if (useLocalMock) {
+    return Promise.resolve(getMockArticleDetail(_id));
+  }
   return new Promise((resolve, reject) => {
     axios.post('/api/artical/content', {
         _id
@@ -136,7 +148,7 @@ export function getcontent_artical(_id) {
         res.data.code === 0 ? resolve(res.data.data) : resolve({})
       })
       .catch(err => {
-        reject({})
+        resolve({})
       })
   });
 }
